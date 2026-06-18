@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Каталог возможностей — Mentoria Hub</title>
+  <meta name="description" content="Каталог хакатонов, олимпиад, летних школ и стипендий для школьников Казахстана в Mentoria Hub.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js"></script>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo">🎓 Mentoria Hub</a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html" data-i18n="nav_home">Главная</a></li>
+      <li><a href="opportunities.html" data-i18n="nav_opportunities">Возможности</a></li>
+      <li><a href="courses.html" data-i18n="nav_courses">Курсы</a></li>
+      <li><a href="dashboard.html" data-i18n="nav_dashboard">Личный кабинет</a></li>
+      <li id="nav-admin-link" class="hidden"><a href="admin.html" data-i18n="nav_admin">Админ</a></li>
+    </ul>
+    <div class="nav-controls">
+      <select class="lang-select" id="lang-select">
+        <option value="ru">RU</option>
+        <option value="en">EN</option>
+        <option value="kz">KZ</option>
+      </select>
+      <button class="icon-btn" id="theme-btn" title="Тема">🌙</button>
+      <a href="login.html" class="nav-btn" id="nav-login-btn" data-i18n="nav_login">Войти</a>
+      <div id="nav-user-menu" class="hidden flex items-center gap-1">
+        <a href="dashboard.html" class="icon-btn" id="nav-user-avatar" style="font-size:18px;">👤</a>
+        <button class="icon-btn" id="nav-logout-btn" title="Выйти">🚪</button>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- PAGE HEADER -->
+  <header class="page-header">
+    <div class="container">
+      <h1 data-i18n="nav_opportunities">Возможности</h1>
+      <p style="color: var(--text-muted);">Найди подходящий хакатон, летний лагерь, олимпиаду или стипендию.</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <!-- FILTERS & SEARCH -->
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 32px;">
+        <div class="filters" id="filters-container">
+          <button class="filter-btn active" data-category="all" data-i18n="filter_all">Все</button>
+          <button class="filter-btn" data-category="hackathon" data-i18n="filter_hackathon">Хакатоны</button>
+          <button class="filter-btn" data-category="olympiad" data-i18n="filter_olympiad">Олимпиады</button>
+          <button class="filter-btn" data-category="summer" data-i18n="filter_summer">Летние программы</button>
+          <button class="filter-btn" data-category="scholarship" data-i18n="filter_scholarship">Стипендии</button>
+          <button class="filter-btn" data-category="competition" data-i18n="filter_competition">Конкурсы</button>
+        </div>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Поиск возможностей..." data-i18n="search_placeholder">
+        </div>
+      </div>
+
+      <!-- GRID OF CARDS -->
+      <div class="grid-3" id="opps-grid"></div>
+
+      <!-- EMPTY STATE -->
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-state-icon">🔍</div>
+        <h3 data-i18n="no_results">Ничего не найдено</h3>
+        <p style="color: var(--text-muted);">Попробуйте изменить поисковый запрос или фильтр.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPPORTUNITY DETAILS MODAL -->
+  <div class="modal-overlay" id="details-modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">Название возможности</h2>
+        <span class="modal-close" id="modal-close-btn">&times;</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+        <div id="modal-icon" style="font-size: 48px; background: var(--bg-glass); width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm);">🏆</div>
+        <div>
+          <span id="modal-category" class="opp-category">Категория</span>
+          <div id="modal-format" style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Формат: offline</div>
+        </div>
+      </div>
+      
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div>
+          <h4 style="font-size: 14px; font-weight: 700; color: #a78bfa; margin-bottom: 6px;" data-i18n="opp_details_desc">Описание</h4>
+          <p id="modal-description" style="font-size: 15px; color: var(--text-muted); line-height: 1.7;">Полное описание</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; background: var(--bg-glass); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+          <div>
+            <div style="font-size: 12px; color: var(--text-faint); font-weight: 600; text-transform: uppercase;">Дедлайн подачи</div>
+            <div id="modal-deadline" style="font-size: 14px; font-weight: 700; color: var(--text);">15 Авг 2025</div>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--text-faint); font-weight: 600; text-transform: uppercase;">Приз / Награда</div>
+            <div id="modal-prize" style="font-size: 14px; font-weight: 700; color: var(--success);">500 000 тг</div>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--text-faint); font-weight: 600; text-transform: uppercase;">Локация</div>
+            <div id="modal-location" style="font-size: 14px; font-weight: 700; color: var(--text);">Астана</div>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--text-faint); font-weight: 600; text-transform: uppercase;">Классы участия</div>
+            <div id="modal-grade" style="font-size: 14px; font-weight: 700; color: var(--text);">8-11 классы</div>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="font-size: 14px; font-weight: 700; color: #a78bfa; margin-bottom: 6px;">Теги</h4>
+          <div id="modal-tags" class="opp-tags"></div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 20px;">
+          <a id="modal-link-btn" href="#" target="_blank" class="btn btn-primary" style="flex: 1; justify-content: center;">
+            🚀 Подать заявку
+          </a>
+          <button id="modal-save-btn" class="btn btn-secondary">
+            ⭐ Сохранить
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">🎓 Mentoria Hub</div>
+        <p>Платформа, которая делает качественное образование доступным для каждого ученика Казахстана.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Платформа</div>
+        <ul class="footer-links">
+          <li><a href="opportunities.html">Возможности</a></li>
+          <li><a href="courses.html">Курсы</a></li>
+          <li><a href="dashboard.html">Личный кабинет</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Категории</div>
+        <ul class="footer-links">
+          <li><a href="opportunities.html?cat=hackathon">Хакатоны</a></li>
+          <li><a href="opportunities.html?cat=olympiad">Олимпиады</a></li>
+          <li><a href="opportunities.html?cat=scholarship">Стипендии</a></li>
+          <li><a href="opportunities.html?cat=summer">Летние программы</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Контакты</div>
+        <ul class="footer-links">
+          <li><a href="mailto:mentoriaorganization@gmail.com">📧 Email</a></li>
+          <li><a href="#">💬 Telegram</a></li>
+          <li><a href="#">📸 Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Mentoria Hub. Создано с ❤️ для учеников Казахстана.</span>
+      <span>Mentoria Organization</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  let activeCategory = 'all';
+  let searchQuery = '';
+
+  const grid = document.getElementById('opps-grid');
+  const emptyState = document.getElementById('empty-state');
+  const searchInput = document.getElementById('search-input');
+  
+  // Modal Elements
+  const modalOverlay = document.getElementById('details-modal-overlay');
+  const modalTitle = document.getElementById('modal-title');
+  const modalIcon = document.getElementById('modal-icon');
+  const modalCategory = document.getElementById('modal-category');
+  const modalFormat = document.getElementById('modal-format');
+  const modalDescription = document.getElementById('modal-description');
+  const modalDeadline = document.getElementById('modal-deadline');
+  const modalPrize = document.getElementById('modal-prize');
+  const modalLocation = document.getElementById('modal-location');
+  const modalGrade = document.getElementById('modal-grade');
+  const modalTags = document.getElementById('modal-tags');
+  const modalLinkBtn = document.getElementById('modal-link-btn');
+  const modalSaveBtn = document.getElementById('modal-save-btn');
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+
+  // Load state and translate empty state labels if needed
+  if (!DB.i18n[State.lang].no_results) {
+    DB.i18n.ru.no_results = "Ничего не найдено";
+    DB.i18n.en.no_results = "No results found";
+    DB.i18n.kz.no_results = "Ештеңе табылмады";
+  }
+
+  function renderOpps() {
+    const opps = State.opportunities;
+    
+    // Filter
+    const filtered = opps.filter(opp => {
+      const catMatch = activeCategory === 'all' || opp.category === activeCategory;
+      
+      const title = (State.lang === 'en' ? (opp.titleEn || opp.title) : State.lang === 'kz' ? (opp.titleKz || opp.title) : opp.title).toLowerCase();
+      const desc = (State.lang === 'en' ? (opp.descriptionEn || opp.description) : opp.description).toLowerCase();
+      const tagsText = (opp.tags || []).join(' ').toLowerCase();
+      const searchMatch = !searchQuery || 
+                          title.includes(searchQuery) || 
+                          desc.includes(searchQuery) || 
+                          tagsText.includes(searchQuery);
+      
+      return catMatch && searchMatch;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '';
+      emptyState.classList.remove('hidden');
+    } else {
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(opp => createOppCard(opp, true)).join('');
+      attachCardEvents();
+    }
+  }
+
+  function attachCardEvents() {
+    // Save Buttons
+    grid.querySelectorAll('.save-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!State.user) { window.location.href = 'login.html'; return; }
+        const id = parseInt(btn.dataset.id);
+        const saved = State.saveopp(id);
+        btn.classList.toggle('saved', saved);
+        btn.textContent = saved ? '⭐' : '☆';
+        showToast(saved ? State.t('saved') : 'Удалено из избранного', saved ? 'success' : 'info');
+      });
+    });
+
+    // View Details Buttons
+    grid.querySelectorAll('.view-details-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = parseInt(btn.dataset.id);
+        openDetailsModal(id);
+      });
+    });
+  }
+
+  function openDetailsModal(id) {
+    const opp = State.opportunities.find(o => o.id === id);
+    if (!opp) return;
+
+    const title = State.lang === 'en' ? (opp.titleEn || opp.title) : State.lang === 'kz' ? (opp.titleKz || opp.title) : opp.title;
+    const desc = State.lang === 'en' ? (opp.descriptionEn || opp.description) : opp.description;
+    const isSaved = State.savedOpps.includes(opp.id);
+
+    modalTitle.textContent = title;
+    modalIcon.textContent = opp.image;
+    
+    // Category Class
+    modalCategory.className = `opp-category cat-${opp.category}`;
+    modalCategory.textContent = State.t('filter_' + opp.category) || opp.category;
+    
+    modalFormat.textContent = `${State.t('format') || 'Формат'}: ${opp.format === 'online' ? 'Online' : 'Offline'}`;
+    modalDescription.textContent = desc;
+    modalDeadline.textContent = formatDate(opp.deadline);
+    modalPrize.textContent = opp.prize;
+    modalLocation.textContent = opp.location;
+    modalGrade.textContent = `${opp.grade} ${State.lang === 'ru' ? 'классы' : State.lang === 'en' ? 'grades' : 'сыныптар'}`;
+    
+    // Tags
+    modalTags.innerHTML = (opp.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
+    
+    // Links
+    modalLinkBtn.href = opp.link || '#';
+    modalLinkBtn.textContent = `🚀 ${State.t('apply_now') || 'Подать заявку'}`;
+    
+    // Save button inside modal
+    updateModalSaveBtn(isSaved);
+    modalSaveBtn.onclick = () => {
+      if (!State.user) { window.location.href = 'login.html'; return; }
+      const saved = State.saveopp(opp.id);
+      updateModalSaveBtn(saved);
+      showToast(saved ? State.t('saved') : 'Удалено из избранного', saved ? 'success' : 'info');
+      
+      // Sync with card
+      const cardBtn = grid.querySelector(`.save-btn[data-id="${opp.id}"]`);
+      if (cardBtn) {
+        cardBtn.classList.toggle('saved', saved);
+        cardBtn.textContent = saved ? '⭐' : '☆';
+      }
+    };
+
+    modalOverlay.classList.add('show');
+  }
+
+  function updateModalSaveBtn(isSaved) {
+    if (isSaved) {
+      modalSaveBtn.className = "btn btn-secondary saved";
+      modalSaveBtn.textContent = `⭐ ${State.t('saved') || 'Сохранено'}`;
+    } else {
+      modalSaveBtn.className = "btn btn-secondary";
+      modalSaveBtn.textContent = `☆ ${State.t('save') || 'Сохранить'}`;
+    }
+  }
+
+  function closeDetailsModal() {
+    modalOverlay.classList.remove('show');
+  }
+
+  modalCloseBtn.addEventListener('click', closeDetailsModal);
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) closeDetailsModal();
+  });
+
+  // Filter click handlers
+  document.querySelectorAll('#filters-container .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#filters-container .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = btn.dataset.category;
+      renderOpps();
+    });
+  });
+
+  // Search input handler
+  searchInput.addEventListener('input', (e) => {
+    searchQuery = e.target.value.toLowerCase().trim();
+    renderOpps();
+  });
+
+  // Read URL query params
+  const urlParams = new URLSearchParams(window.location.search);
+  const catParam = urlParams.get('cat');
+  const idParam = urlParams.get('id');
+
+  if (catParam) {
+    const filterBtn = document.querySelector(`#filters-container .filter-btn[data-category="${catParam}"]`);
+    if (filterBtn) {
+      filterBtn.click();
+    }
+  } else {
+    renderOpps();
+  }
+
+  if (idParam) {
+    const id = parseInt(idParam);
+    if (!isNaN(id)) {
+      setTimeout(() => openDetailsModal(id), 200);
+    }
+  }
+});
+</script>
+</body>
+</html>

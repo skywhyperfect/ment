@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет — Mentoria Hub</title>
+  <meta name="description" content="Личный кабинет ученика в Mentoria Hub. Отслеживайте прогресс, дедлайны и получайте умные рекомендации.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js"></script>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo">🎓 Mentoria Hub</a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html" data-i18n="nav_home">Главная</a></li>
+      <li><a href="opportunities.html" data-i18n="nav_opportunities">Возможности</a></li>
+      <li><a href="courses.html" data-i18n="nav_courses">Курсы</a></li>
+      <li><a href="dashboard.html" data-i18n="nav_dashboard">Личный кабинет</a></li>
+      <li id="nav-admin-link" class="hidden"><a href="admin.html" data-i18n="nav_admin">Админ</a></li>
+    </ul>
+    <div class="nav-controls">
+      <select class="lang-select" id="lang-select">
+        <option value="ru">RU</option>
+        <option value="en">EN</option>
+        <option value="kz">KZ</option>
+      </select>
+      <button class="icon-btn" id="theme-btn" title="Тема">🌙</button>
+      <a href="login.html" class="nav-btn" id="nav-login-btn" data-i18n="nav_login">Войти</a>
+      <div id="nav-user-menu" class="hidden flex items-center gap-1">
+        <a href="dashboard.html" class="icon-btn" id="nav-user-avatar" style="font-size:18px;">👤</a>
+        <button class="icon-btn" id="nav-logout-btn" title="Выйти">🚪</button>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <div class="dashboard-grid">
+        <!-- SIDEBAR (PROFILE) -->
+        <aside class="sidebar">
+          <div class="user-profile">
+            <div class="avatar" id="user-avatar-initial">👤</div>
+            <div class="user-name" id="user-display-name">Загрузка...</div>
+            <div class="user-email" id="user-display-email">email@example.com</div>
+            
+            <div style="margin-top: 16px; font-size: 12px; text-transform: uppercase; font-weight: 600; color: var(--text-faint);">Мои интересы</div>
+            <div class="user-interests" id="user-display-interests"></div>
+          </div>
+
+          <!-- SIDEBAR NAVIGATION -->
+          <ul class="sidebar-nav">
+            <li><a href="#" class="active" data-tab="overview"><span class="nav-icon">📊</span> <span data-i18n="db_nav_overview">Обзор</span></a></li>
+            <li><a href="#" data-tab="roadmap"><span class="nav-icon">🗺️</span> <span data-i18n="db_nav_roadmap">Roadmap</span></a></li>
+            <li><a href="#" data-tab="calendar"><span class="nav-icon">📅</span> <span data-i18n="db_nav_calendar">Календарь</span></a></li>
+            <li><a href="#" data-tab="leaderboard"><span class="nav-icon">🏆</span> <span data-i18n="db_nav_leaderboard">Лидерборд</span></a></li>
+          </ul>
+        </aside>
+
+        <!-- MAIN DASHBOARD CONTENT -->
+        <div class="dashboard-main-content">
+          
+          <!-- TAB 1: OVERVIEW -->
+          <div id="tab-overview" class="dashboard-tab-content">
+            <h2 class="dashboard-section-title">
+              <span>👋</span> <span id="welcome-message">Добро пожаловать!</span>
+            </h2>
+
+            <!-- STATS ROW -->
+            <div class="stats-row" style="margin-bottom: 32px;">
+              <div class="stat-card">
+                <div class="stat-number" id="stat-courses-count">0</div>
+                <div class="stat-label" data-i18n="stat_courses">Курсов пройдено</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number" id="stat-saved-count">0</div>
+                <div class="stat-label" data-i18n="stat_saved">Сохранено возможностей</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number" id="stat-points">0 XP</div>
+                <div class="stat-label" data-i18n="stat_score">Набрано очков</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number" id="stat-streak">🔥 5</div>
+                <div class="stat-label" data-i18n="stat_streak">Дней подряд</div>
+              </div>
+            </div>
+
+            <!-- AI RECOMMENDATIONS -->
+            <div class="ai-rec-box">
+              <div class="ai-rec-header">
+                <span class="ai-badge">AI Assistant</span>
+                <h3 style="font-size: 16px; font-weight: 700; margin: 0;" data-i18n="dashboard_recommendations">Рекомендации для вас</h3>
+              </div>
+              <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+                Наш алгоритм проанализировал ваши интересы и подобрал наиболее подходящие возможности:
+              </p>
+              <div class="grid-3" id="ai-recommendations-grid"></div>
+            </div>
+
+            <!-- MY COURSES SECTION -->
+            <div class="dashboard-section">
+              <h3 class="dashboard-section-title" data-i18n="my_courses">Мои активные курсы</h3>
+              <div class="grid-2" id="my-courses-grid"></div>
+            </div>
+
+            <!-- SAVED OPPORTUNITIES SECTION -->
+            <div class="dashboard-section">
+              <h3 class="dashboard-section-title" data-i18n="dashboard_saved">Сохраненные возможности</h3>
+              <div class="grid-2" id="saved-opps-grid"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: ROADMAP BUILDER -->
+          <div id="tab-roadmap" class="dashboard-tab-content hidden">
+            <h2 class="dashboard-section-title">🗺️ Конструктор Roadmap (Grades 9-12)</h2>
+            <p style="color: var(--text-muted); margin-bottom: 24px;">
+              Пошаговый план действий по развитию внешкольных проектов, сдаче тестов и участию в олимпиадах для успешного поступления в топовые университеты.
+            </p>
+
+            <div class="card" style="margin-bottom: 32px;">
+              <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 20px; flex-wrap: wrap;">
+                <label style="font-weight: 600; font-size: 14px;">Выберите ваш текущий класс:</label>
+                <div style="display: flex; gap: 8px;">
+                  <button class="filter-btn active" data-grade="9">9 класс</button>
+                  <button class="filter-btn" data-grade="10">10 класс</button>
+                  <button class="filter-btn" data-grade="11">11 класс</button>
+                  <button class="filter-btn" data-grade="12">12 класс</button>
+                </div>
+              </div>
+
+              <!-- Roadmap completion progress -->
+              <div class="progress-label" style="margin-bottom: 6px;">
+                <span>Прогресс выполнения целей класса</span>
+                <span id="roadmap-pct">0%</span>
+              </div>
+              <div class="progress-bar" style="margin-bottom: 24px;"><div class="progress-fill" id="roadmap-progress-fill" style="width:0%"></div></div>
+
+              <!-- Roadmap checklist -->
+              <div style="display: flex; flex-direction: column; gap: 16px;" id="roadmap-checklist-container">
+                <!-- Checklist items injected dynamically -->
+              </div>
+            </div>
+
+            <!-- Extra useful tip -->
+            <div class="card" style="border-color: rgba(6,182,212,0.3); background: rgba(6,182,212,0.04);">
+              <h4 style="color: var(--accent-light); font-size: 15px; font-weight: 700; margin-bottom: 8px;">💡 Совет ментора</h4>
+              <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+                Ваша внеучебная деятельность (Extracurriculars) формирует около 30% успеха вашей заявки. Сфокусируйтесь на создании 1-2 глубоких проектов (например, проведение исследования или создание приложения), вместо поверхностного участия в 10 разных клубах.
+              </p>
+            </div>
+          </div>
+
+          <!-- TAB 3: CALENDAR OF DEADLINES -->
+          <div id="tab-calendar" class="dashboard-tab-content hidden">
+            <h2 class="dashboard-section-title">📅 Календарь дедлайнов</h2>
+            <p style="color: var(--text-muted); margin-bottom: 24px;">
+              Все важные даты сохраненных и рекомендуемых вами олимпиад, хакатонов и стипендий отсортированы по времени.
+            </p>
+
+            <div id="calendar-list-container">
+              <!-- Calendar items injected dynamically -->
+            </div>
+          </div>
+
+          <!-- TAB 4: LEADERBOARD -->
+          <div id="tab-leaderboard" class="dashboard-tab-content hidden">
+            <h2 class="dashboard-section-title">🏆 Лидерборд учеников</h2>
+            <p style="color: var(--text-muted); margin-bottom: 24px;">
+              Зарабатывайте XP (очки опыта), проходя уроки и правильно отвечая на тесты в курсах Mentoria Hub.
+            </p>
+
+            <div id="leaderboard-container">
+              <!-- Leaderboard items injected dynamically -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">🎓 Mentoria Hub</div>
+        <p>Платформа, которая делает качественное образование доступным для каждого ученика Казахстана.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Платформа</div>
+        <ul class="footer-links">
+          <li><a href="opportunities.html">Возможности</a></li>
+          <li><a href="courses.html">Курсы</a></li>
+          <li><a href="dashboard.html">Личный кабинет</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Категории</div>
+        <ul class="footer-links">
+          <li><a href="opportunities.html?cat=hackathon">Хакатоны</a></li>
+          <li><a href="opportunities.html?cat=olympiad">Олимпиады</a></li>
+          <li><a href="opportunities.html?cat=scholarship">Стипендии</a></li>
+          <li><a href="opportunities.html?cat=summer">Летние программы</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Контакты</div>
+        <ul class="footer-links">
+          <li><a href="mailto:mentoriaorganization@gmail.com">📧 Email</a></li>
+          <li><a href="#">💬 Telegram</a></li>
+          <li><a href="#">📸 Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Mentoria Hub. Создано с ❤️ для учеников Казахстана.</span>
+      <span>Mentoria Organization</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/app.js"></script>
+<script>
+// Require Authentication
+if (!requireAuth()) {
+  throw new Error("Auth required");
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const user = State.user;
+
+  // Render profile
+  document.getElementById('user-avatar-initial').textContent = user.name ? user.name[0].toUpperCase() : '👤';
+  document.getElementById('user-display-name').textContent = user.name || 'Пользователь';
+  document.getElementById('user-display-email').textContent = user.email;
+  
+  // Render user interests tags
+  const interestsContainer = document.getElementById('user-display-interests');
+  interestsContainer.innerHTML = (user.interests || []).map(i => `<span class="tag">${i}</span>`).join('');
+  
+  // Welcome Msg
+  document.getElementById('welcome-message').textContent = `${State.t('dashboard_welcome') || 'Добро пожаловать'}, ${user.name}!`;
+
+  // Sidebar Tab Switcher
+  const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+  sidebarLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      sidebarLinks.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+
+      const targetTab = link.dataset.tab;
+      document.querySelectorAll('.dashboard-tab-content').forEach(tab => tab.classList.add('hidden'));
+      document.getElementById(`tab-${targetTab}`).classList.remove('hidden');
+
+      // Call tab specific loaders
+      if (targetTab === 'roadmap') loadRoadmap(9);
+      if (targetTab === 'calendar') loadCalendar();
+      if (targetTab === 'leaderboard') loadLeaderboard();
+      if (targetTab === 'overview') loadOverview();
+    });
+  });
+
+  // Load Overview Data
+  function loadOverview() {
+    // 1. Calculate XP & course counts
+    let totalLessonsCount = 0;
+    let completedLessonsCount = 0;
+    let completedCoursesCount = 0;
+    let activeCoursesCount = 0;
+
+    State.courses.forEach(course => {
+      const prog = State.progress[course.id] || {};
+      const completed = Object.values(prog).filter(Boolean).length;
+      const total = course.lessons ? course.lessons.length : 0;
+      
+      if (total > 0) {
+        totalLessonsCount += total;
+        completedLessonsCount += completed;
+        if (completed === total) {
+          completedCoursesCount++;
+        } else if (completed > 0) {
+          activeCoursesCount++;
+        }
+      }
+    });
+
+    const xpPoints = completedLessonsCount * 100;
+
+    document.getElementById('stat-courses-count').textContent = completedCoursesCount;
+    document.getElementById('stat-saved-count').textContent = State.savedOpps.length;
+    document.getElementById('stat-points').textContent = `${xpPoints} XP`;
+
+    // Save XP in local user storage to use in Leaderboard
+    const users = State.users;
+    const selfIdx = users.findIndex(u => u.email === user.email);
+    if (selfIdx !== -1) {
+      users[selfIdx].xp = xpPoints;
+      State.users = users;
+    }
+
+    // 2. Render active courses
+    const activeCoursesGrid = document.getElementById('my-courses-grid');
+    const activeCourses = State.courses.filter(course => {
+      const prog = State.progress[course.id] || {};
+      const completed = Object.values(prog).filter(Boolean).length;
+      return completed > 0;
+    });
+
+    if (activeCourses.length === 0) {
+      activeCoursesGrid.innerHTML = `
+        <div class="card" style="grid-column: 1/-1; text-align: center; padding: 32px;">
+          <p style="color: var(--text-muted); margin-bottom: 16px;">Вы ещё не начали проходить курсы от Mentoria.</p>
+          <a href="courses.html" class="btn btn-primary" style="margin: 0 auto; display: inline-flex;">📚 Открыть каталог курсов</a>
+        </div>`;
+    } else {
+      activeCoursesGrid.innerHTML = activeCourses.map(c => createCourseCard(c)).join('');
+    }
+
+    // 3. Render saved opportunities
+    const savedOppsGrid = document.getElementById('saved-opps-grid');
+    const savedOpps = State.opportunities.filter(opp => State.savedOpps.includes(opp.id));
+
+    if (savedOpps.length === 0) {
+      savedOppsGrid.innerHTML = `
+        <div class="card" style="grid-column: 1/-1; text-align: center; padding: 32px;">
+          <p style="color: var(--text-muted); margin-bottom: 16px;">В вашем избранном пока пусто.</p>
+          <a href="opportunities.html" class="btn btn-primary" style="margin: 0 auto; display: inline-flex;">🔍 Найти интересные конкурсы</a>
+        </div>`;
+    } else {
+      savedOppsGrid.innerHTML = savedOpps.map(opp => createOppCard(opp)).join('');
+      // Attach save button triggers
+      savedOppsGrid.querySelectorAll('.save-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = parseInt(btn.dataset.id);
+          const saved = State.saveopp(id);
+          showToast(saved ? 'Сохранено' : 'Удалено из избранного', saved ? 'success' : 'info');
+          loadOverview(); // Reload
+        });
+      });
+    }
+
+    // 4. Render AI recommendations based on user interests
+    const aiGrid = document.getElementById('ai-recommendations-grid');
+    
+    // Find opportunities matching interests tags
+    let matchedOpps = State.opportunities.filter(opp => {
+      const oppTags = opp.tags || [];
+      return oppTags.some(tag => (user.interests || []).includes(tag));
+    });
+
+    // Fallback if no matching interests
+    if (matchedOpps.length === 0) {
+      matchedOpps = State.opportunities.slice(0, 3);
+    } else {
+      matchedOpps = matchedOpps.slice(0, 3);
+    }
+
+    aiGrid.innerHTML = matchedOpps.map(opp => createOppCard(opp)).join('');
+    
+    // Attach save triggers for AI recommendations
+    aiGrid.querySelectorAll('.save-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = parseInt(btn.dataset.id);
+        const saved = State.saveopp(id);
+        btn.classList.toggle('saved', saved);
+        btn.textContent = saved ? '⭐' : '☆';
+        showToast(saved ? 'Сохранено' : 'Удалено из избранного', saved ? 'success' : 'info');
+        loadOverview(); // Sync counts
+      });
+    });
+  }
+
+  // TAB 2: ROADMAP BUILDER
+  const roadmapData = {
+    9: [
+      { id: '9-1', text: "Начать регулярную подготовку к IELTS (чтение художественных и научных текстов на английском)" },
+      { id: '9-2', text: "Определить ключевое научное или STEM направление, выбрать 1 профильный предмет" },
+      { id: '9-3', text: "Участвовать в школьных или городских олимпиадах (например, Дарын по выбранному предмету)" },
+      { id: '9-4', text: "Пройти базовый курс по предпринимательству или программированию на Mentoria Hub" },
+      { id: '9-5', text: "Присоединиться к волонтерской организации в своей школе или городе" }
+    ],
+    10: [
+      { id: '10-1', text: "Начать плотную подготовку к SAT (математика и чтение) с решением полных тестов" },
+      { id: '10-2', text: "Собрать команду и принять участие в первом IT хакатоне (создать прототип проекта за 48 часов)" },
+      { id: '10-3', text: "Создать собственный социальный проект или стартап и презентовать его на Astana Hub Startup Battle" },
+      { id: '10-4', text: "Пройти отбор на летние лагеря лидерства и предпринимательства (BOLT или NU pre-university)" },
+      { id: '10-5', text: "Зарегистрироваться в LinkedIn и начать формировать личный бренд, выкладывая свои успехи" }
+    ],
+    11: [
+      { id: '11-1', text: "Сдать IELTS на официальном тестировании (целевой балл: 7.0 и выше)" },
+      { id: '11-2', text: "Сдать экзамен SAT (целевой балл: 1450+ из 1600)" },
+      { id: '11-3', text: "Начать сбор рекомендательных писем от преподавателей математики, английского и менторов" },
+      { id: '11-4', text: "Написать первый черновик главного эссе для поступления (Common App Personal Statement)" },
+      { id: '11-5', text: "Подать заявку на международную научную выставку ISEF со своим исследованием" }
+    ],
+    12: [
+      { id: '12-1', text: "Заполнить профили в системах подачи заявок (Common App, UC Application)" },
+      { id: '12-2', text: "Адаптировать мотивационные эссе под специфичные требования конкретных вузов (Why School Essay)" },
+      { id: '12-3', text: "Отправить заявки в раунде ранней подачи Early Action / Early Decision (до 1 ноября)" },
+      { id: '12-4', text: "Подать заявки на финансирование и государственные стипендии (Болашак, гранты вузов)" },
+      { id: '12-5', text: "Пройти тренировочные собеседования и реальные интервью с приемными комиссиями вузов" }
+    ]
+  };
+
+  let activeGrade = 9;
+
+  function loadRoadmap(grade) {
+    activeGrade = grade;
+    
+    // Switch grade active class button
+    document.querySelectorAll('#tab-roadmap .filter-btn').forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.grade) === activeGrade);
+    });
+
+    const checklistContainer = document.getElementById('roadmap-checklist-container');
+    const items = roadmapData[activeGrade];
+
+    // Load saved checklist progress from localStorage
+    const savedProgress = JSON.parse(localStorage.getItem(`roadmap_progress_${user.email}`) || '{}');
+
+    checklistContainer.innerHTML = items.map(item => {
+      const isChecked = savedProgress[item.id] === true;
+      return `
+        <label class="flex items-center gap-2" style="cursor: pointer; padding: 12px 16px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); transition: border-color var(--transition);">
+          <input type="checkbox" class="roadmap-checkbox" data-id="${item.id}" ${isChecked ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: var(--primary);">
+          <span style="font-size: 14px; color: ${isChecked ? 'var(--text-muted)' : 'var(--text)'}; text-decoration: ${isChecked ? 'line-through' : 'none'};">${item.text}</span>
+        </label>`;
+    }).join('');
+
+    // Attach checkbox handlers
+    checklistContainer.querySelectorAll('.roadmap-checkbox').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const id = chk.dataset.id;
+        const checked = chk.checked;
+        
+        // Save
+        const currentProgress = JSON.parse(localStorage.getItem(`roadmap_progress_${user.email}`) || '{}');
+        currentProgress[id] = checked;
+        localStorage.setItem(`roadmap_progress_${user.email}`, JSON.stringify(currentProgress));
+
+        // Visual update
+        const span = chk.nextElementSibling;
+        span.style.color = checked ? 'var(--text-muted)' : 'var(--text)';
+        span.style.textDecoration = checked ? 'line-through' : 'none';
+
+        updateRoadmapProgress();
+      });
+    });
+
+    updateRoadmapProgress();
+  }
+
+  function updateRoadmapProgress() {
+    const items = roadmapData[activeGrade];
+    const savedProgress = JSON.parse(localStorage.getItem(`roadmap_progress_${user.email}`) || '{}');
+    
+    const completed = items.filter(item => savedProgress[item.id] === true).length;
+    const total = items.length;
+    const pct = Math.round((completed / total) * 100);
+
+    document.getElementById('roadmap-pct').textContent = `${pct}%`;
+    document.getElementById('roadmap-progress-fill').style.width = `${pct}%`;
+  }
+
+  // Grade selection triggers
+  document.querySelectorAll('#tab-roadmap .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      loadRoadmap(parseInt(btn.dataset.grade));
+    });
+  });
+
+  // TAB 3: CALENDAR OF DEADLINES
+  function loadCalendar() {
+    const calendarContainer = document.getElementById('calendar-list-container');
+    
+    // Gather saved opps + recommended ones
+    const savedOpps = State.opportunities.filter(opp => State.savedOpps.includes(opp.id));
+    const recommendedOpps = State.opportunities.filter(opp => {
+      const oppTags = opp.tags || [];
+      return oppTags.some(tag => (user.interests || []).includes(tag)) && !State.savedOpps.includes(opp.id);
+    });
+
+    // Combine & deduplicate
+    const combinedOpps = [...savedOpps, ...recommendedOpps];
+    const uniqueOppsMap = new Map();
+    combinedOpps.forEach(o => uniqueOppsMap.set(o.id, o));
+    const finalOpps = Array.from(uniqueOppsMap.values());
+
+    // Sort by deadline date ascending
+    finalOpps.sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+
+    if (finalOpps.length === 0) {
+      calendarContainer.innerHTML = `
+        <div class="card text-center" style="padding: 40px;">
+          <p style="color: var(--text-muted);">У вас нет сохраненных возможностей или интересов для заполнения календаря.</p>
+        </div>`;
+      return;
+    }
+
+    const monthNamesRu = ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"];
+
+    calendarContainer.innerHTML = finalOpps.map(opp => {
+      const date = new Date(opp.deadline);
+      const day = date.getDate();
+      const month = monthNamesRu[date.getMonth()];
+      const isSaved = State.savedOpps.includes(opp.id);
+      const daysLeft = daysUntil(opp.deadline);
+      const urgent = isUrgent(opp.deadline);
+
+      return `
+        <div class="calendar-item">
+          <div class="calendar-date" style="background: ${urgent ? 'var(--danger)' : 'var(--primary)'}">
+            <div class="cal-day">${day}</div>
+            <div class="cal-month">${month}</div>
+          </div>
+          <div class="calendar-info">
+            <div class="calendar-title">${State.lang === 'en' ? (opp.titleEn || opp.title) : opp.title}</div>
+            <div class="calendar-sub">📍 ${opp.location} | Приз: ${opp.prize}</div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+            ${isSaved ? '<span class="badge badge-success">Сохранено</span>' : '<span class="badge badge-primary">Рекомендовано</span>'}
+            <span class="badge ${urgent ? 'badge-warning' : 'badge-primary'}">${daysLeft > 0 ? `Осталось ${daysLeft} дн.` : 'Завершено'}</span>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // TAB 4: LEADERBOARD
+  const mockStudents = [
+    { name: "Ерасыл Аманжол", xp: 1200, interests: ["STEM", "Программирование"] },
+    { name: "Алина Ибраева", xp: 900, interests: ["Английский язык", "Лидерство"] },
+    { name: "Амир Султанов", xp: 700, interests: ["Математика", "Наука"] },
+    { name: "Данияр Каримов", xp: 500, interests: ["Бизнес", "Предпринимательство"] },
+    { name: "Сабина Рахим", xp: 300, interests: ["Химия", "Наука"] }
+  ];
+
+  function loadLeaderboard() {
+    const leaderboardContainer = document.getElementById('leaderboard-container');
+    
+    // Build combined leaderboard list
+    // 1. Get current student details
+    let totalLessonsCount = 0;
+    State.courses.forEach(course => {
+      const prog = State.progress[course.id] || {};
+      totalLessonsCount += Object.values(prog).filter(Boolean).length;
+    });
+    const currentStudentXp = totalLessonsCount * 100;
+
+    const currentStudent = {
+      name: `${user.name} (Вы)`,
+      xp: currentStudentXp,
+      interests: user.interests || [],
+      isCurrentUser: true
+    };
+
+    // 2. Combine and sort
+    const allStudents = [...mockStudents, currentStudent];
+    allStudents.sort((a, b) => b.xp - a.xp);
+
+    leaderboardContainer.innerHTML = allStudents.map((student, idx) => {
+      const rank = idx + 1;
+      let rankClass = '';
+      if (rank === 1) rankClass = 'lb-rank-1';
+      if (rank === 2) rankClass = 'lb-rank-2';
+      if (rank === 3) rankClass = 'lb-rank-3';
+
+      const initial = student.name ? student.name[0].toUpperCase() : '👤';
+      const bgHighlight = student.isCurrentUser ? 'background: rgba(109, 40, 217, 0.12); border-color: var(--primary);' : '';
+
+      return `
+        <div class="leaderboard-item" style="${bgHighlight}">
+          <div class="lb-rank ${rankClass}">${rank}</div>
+          <div class="lb-avatar">${initial}</div>
+          <div class="lb-info">
+            <div class="lb-name" style="${student.isCurrentUser ? 'font-weight: 800; color: #a78bfa;' : ''}">${student.name}</div>
+            <div class="lb-points">${student.interests.slice(0, 2).join(', ')}</div>
+          </div>
+          <div class="lb-score">${student.xp} XP</div>
+        </div>`;
+    }).join('');
+  }
+
+  // Initial loads
+  loadOverview();
+});
+</script>
+</body>
+</html>

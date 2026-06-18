@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Авторизация — Mentoria Hub</title>
+  <meta name="description" content="Войди или зарегистрируйся в Mentoria Hub">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js"></script>
+</head>
+<body>
+
+<!-- NAVBAR (minimal) -->
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo">🎓 Mentoria Hub</a>
+    <div class="nav-controls">
+      <select class="lang-select" id="lang-select">
+        <option value="ru">RU</option>
+        <option value="en">EN</option>
+        <option value="kz">KZ</option>
+      </select>
+      <button class="icon-btn" id="theme-btn" title="Тема">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="auth-page">
+    <div class="auth-card">
+      <!-- LOGIN FORM -->
+      <div id="login-view">
+        <div class="auth-title" data-i18n="login">Войти</div>
+        <p class="auth-sub">Добро пожаловать обратно в Mentoria Hub</p>
+        <div id="login-error" class="auth-error hidden"></div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="email">Email</label>
+          <input type="email" id="login-email" class="form-input" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="password">Пароль</label>
+          <input type="password" id="login-password" class="form-input" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary btn-full" id="login-btn">
+          🚀 <span data-i18n="login">Войти</span>
+        </button>
+        <div class="auth-toggle">
+          Нет аккаунта? <a href="#" id="show-register">Зарегистрироваться</a>
+        </div>
+        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);">
+          <p style="font-size: 13px; color: var(--text-faint); margin-bottom: 10px; text-align: center;">Демо-аккаунты:</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
+            <button class="btn btn-secondary btn-sm" onclick="quickLogin('student@mentoria.kz', '123456')">👤 Ученик</button>
+            <button class="btn btn-secondary btn-sm" onclick="quickLogin('admin@mentoria.kz', 'admin123')">🛡️ Администратор</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="register-view" class="hidden">
+        <div class="auth-title" data-i18n="register">Зарегистрироваться</div>
+        <p class="auth-sub">Создай аккаунт и начни свой путь</p>
+        <div id="register-error" class="auth-error hidden"></div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="name">Имя</label>
+          <input type="text" id="reg-name" class="form-input" placeholder="Аселя Нурова">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="email">Email</label>
+          <input type="email" id="reg-email" class="form-input" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="password">Пароль</label>
+          <input type="password" id="reg-password" class="form-input" placeholder="Минимум 6 символов">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="interests">Ваши интересы <span style="color: var(--text-faint); font-weight: 400;">(до 3)</span></label>
+          <div class="interests-grid" id="interests-grid"></div>
+        </div>
+        <button class="btn btn-primary btn-full" id="register-btn">
+          ✨ <span data-i18n="register">Зарегистрироваться</span>
+        </button>
+        <div class="auth-toggle">
+          Уже есть аккаунт? <a href="#" id="show-login">Войти</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/app.js"></script>
+<script>
+// Seed demo users if not exist
+function seedDemoUsers() {
+  let users = State.users;
+  const hasStudent = users.some(u => u.email === 'student@mentoria.kz');
+  const hasAdmin = users.some(u => u.email === 'admin@mentoria.kz');
+  if (!hasStudent) {
+    users.push({ email: 'student@mentoria.kz', password: '123456', name: 'Аселя Нурова', interests: ['STEM', 'Английский язык', 'Поступление в университет'], isAdmin: false });
+  }
+  if (!hasAdmin) {
+    users.push({ email: 'admin@mentoria.kz', password: 'admin123', name: 'Admin Mentoria', interests: [], isAdmin: true });
+  }
+  State.users = users;
+}
+seedDemoUsers();
+
+// View toggle
+document.getElementById('show-register').addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('login-view').classList.add('hidden');
+  document.getElementById('register-view').classList.remove('hidden');
+});
+document.getElementById('show-login').addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('register-view').classList.add('hidden');
+  document.getElementById('login-view').classList.remove('hidden');
+});
+
+// Interests chips
+const interestsGrid = document.getElementById('interests-grid');
+let selectedInterests = [];
+DB.interests.forEach(interest => {
+  const chip = document.createElement('div');
+  chip.className = 'interest-chip';
+  chip.textContent = interest;
+  chip.addEventListener('click', () => {
+    if (chip.classList.contains('selected')) {
+      chip.classList.remove('selected');
+      selectedInterests = selectedInterests.filter(i => i !== interest);
+    } else if (selectedInterests.length < 3) {
+      chip.classList.add('selected');
+      selectedInterests.push(interest);
+    } else {
+      showToast('Можно выбрать не более 3 интересов', 'error');
+    }
+  });
+  interestsGrid.appendChild(chip);
+});
+
+// Login
+document.getElementById('login-btn').addEventListener('click', () => {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  errEl.classList.add('hidden');
+
+  if (!email || !password) {
+    errEl.textContent = 'Заполните все поля'; errEl.classList.remove('hidden'); return;
+  }
+  const users = State.users;
+  const user = users.find(u => u.email === email && u.password === password);
+  if (!user) {
+    errEl.textContent = 'Неверный email или пароль'; errEl.classList.remove('hidden'); return;
+  }
+  State.user = user;
+  showToast(`Добро пожаловать, ${user.name}! 🎉`, 'success');
+  setTimeout(() => window.location.href = user.isAdmin ? 'admin.html' : 'dashboard.html', 800);
+});
+
+// Quick login
+function quickLogin(email, pass) {
+  document.getElementById('login-email').value = email;
+  document.getElementById('login-password').value = pass;
+  document.getElementById('login-btn').click();
+}
+
+// Register
+document.getElementById('register-btn').addEventListener('click', () => {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const errEl = document.getElementById('register-error');
+  errEl.classList.add('hidden');
+
+  if (!name || !email || !password) {
+    errEl.textContent = 'Заполните все поля'; errEl.classList.remove('hidden'); return;
+  }
+  if (password.length < 6) {
+    errEl.textContent = 'Пароль должен быть не менее 6 символов'; errEl.classList.remove('hidden'); return;
+  }
+  const users = State.users;
+  if (users.find(u => u.email === email)) {
+    errEl.textContent = 'Пользователь с таким email уже существует'; errEl.classList.remove('hidden'); return;
+  }
+  const newUser = { email, password, name, interests: selectedInterests, isAdmin: false };
+  users.push(newUser);
+  State.users = users;
+  State.user = newUser;
+  showToast(`Аккаунт создан! Добро пожаловать, ${name}! 🎉`, 'success');
+  setTimeout(() => window.location.href = 'dashboard.html', 800);
+});
+
+// Enter key
+document.getElementById('login-password').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('login-btn').click();
+});
+
+// Redirect if already logged in
+if (State.user) {
+  window.location.href = State.user.isAdmin ? 'admin.html' : 'dashboard.html';
+}
+</script>
+</body>
+</html>

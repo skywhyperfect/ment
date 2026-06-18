@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Урок — Mentoria Hub</title>
+  <meta name="description" content="Прохождение курса в Mentoria Hub. Изучайте лекции и проверяйте знания с помощью тестов.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js"></script>
+  <style>
+    /* Printing support for certificate */
+    @media print {
+      body * { visibility: hidden; }
+      #certificate-modal-overlay, #certificate-modal-overlay * { visibility: visible; }
+      #certificate-modal-overlay { position: absolute; left: 0; top: 0; width: 100%; height: auto; background: none; backdrop-filter: none; }
+      .modal { border: none; background: white; color: black; box-shadow: none; max-width: 100%; width: 100%; }
+      .btn { display: none !important; }
+      .modal-close { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo">🎓 Mentoria Hub</a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html" data-i18n="nav_home">Главная</a></li>
+      <li><a href="opportunities.html" data-i18n="nav_opportunities">Возможности</a></li>
+      <li><a href="courses.html" data-i18n="nav_courses">Курсы</a></li>
+      <li><a href="dashboard.html" data-i18n="nav_dashboard">Личный кабинет</a></li>
+      <li id="nav-admin-link" class="hidden"><a href="admin.html" data-i18n="nav_admin">Админ</a></li>
+    </ul>
+    <div class="nav-controls">
+      <select class="lang-select" id="lang-select">
+        <option value="ru">RU</option>
+        <option value="en">EN</option>
+        <option value="kz">KZ</option>
+      </select>
+      <button class="icon-btn" id="theme-btn" title="Тема">🌙</button>
+      <a href="login.html" class="nav-btn" id="nav-login-btn" data-i18n="nav_login">Войти</a>
+      <div id="nav-user-menu" class="hidden flex items-center gap-1">
+        <a href="dashboard.html" class="icon-btn" id="nav-user-avatar" style="font-size:18px;">👤</a>
+        <button class="icon-btn" id="nav-logout-btn" title="Выйти">🚪</button>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="container mt-3" style="padding-top: 24px;">
+    <!-- Course Title & Back button -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <a href="courses.html" style="color: var(--accent); font-size: 14px; font-weight: 600;">← Назад к курсам</a>
+        <h1 id="course-title" style="font-size: 28px; font-weight: 800; margin-top: 8px;">Название курса</h1>
+      </div>
+      <div style="font-size: 14px; color: var(--text-muted);" id="course-author">Преподаватель: Алишер Нурланов</div>
+    </div>
+
+    <!-- MAIN PLAYER GRID -->
+    <div class="course-detail-layout">
+      <!-- SIDEBAR (LEFT) -->
+      <aside class="sidebar">
+        <!-- Progress Bar -->
+        <div class="card" style="padding: 20px;">
+          <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px;" data-i18n="dashboard_progress">Мой прогресс</h4>
+          <div class="progress-label" style="margin-bottom: 6px;">
+            <span id="progress-text">0 / 0 пройденных</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        </div>
+
+        <!-- Lessons List -->
+        <div class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+          <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 4px;">Уроки</h4>
+          <div class="lesson-list" id="lessons-container"></div>
+        </div>
+
+        <!-- Certificate Prompt -->
+        <button id="show-cert-sidebar-btn" class="btn btn-accent btn-full hidden" style="justify-content: center;">
+          🏆 Получить сертификат
+        </button>
+      </aside>
+
+      <!-- CONTENT AREA (RIGHT) -->
+      <section class="lesson-content-area" id="lesson-content-area">
+        <!-- HTML content gets injected here -->
+        <div id="lesson-body" class="lesson-content"></div>
+
+        <!-- MINI QUIZ -->
+        <div class="quiz-box" id="quiz-box">
+          <div class="quiz-title">
+            <span>📝</span>
+            <span data-i18n="quiz_title">Мини-тест</span>
+          </div>
+          <div class="quiz-question" id="quiz-question">Загрузка вопроса...</div>
+          <div class="quiz-options" id="quiz-options"></div>
+          
+          <div class="quiz-feedback" id="quiz-feedback"></div>
+          
+          <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+            <button class="btn btn-primary" id="check-quiz-btn" data-i18n="quiz_check">Проверить ответ</button>
+          </div>
+        </div>
+
+        <!-- NAVIGATION -->
+        <div class="lesson-nav">
+          <button class="btn btn-secondary" id="prev-lesson-btn">← Назад</button>
+          <button class="btn btn-primary" id="next-lesson-btn">Далее →</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- CERTIFICATE MODAL -->
+  <div class="modal-overlay" id="certificate-modal-overlay">
+    <div class="modal" style="max-width: 650px;">
+      <div class="modal-header">
+        <h2 class="modal-title" data-i18n="certificate">Сертификат получен! 🏆</h2>
+        <span class="modal-close" id="cert-modal-close-btn">&times;</span>
+      </div>
+      <div class="certificate-card" style="border: 2px solid var(--primary); background: rgba(109, 40, 217, 0.08);">
+        <div class="certificate-icon">🎓</div>
+        <div style="font-family: 'Outfit'; font-size: 16px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent-light);">СЕРТИФИКАТ ОБ ОКОНЧАНИИ</div>
+        <p class="certificate-sub" style="margin-top: 16px; font-style: italic; color: var(--text-muted);">Настоящий документ подтверждает, что ученик</p>
+        <h2 id="cert-user-name" style="margin: 16px 0; font-family: 'Outfit'; font-size: 32px; font-weight: 900; background: linear-gradient(135deg, var(--accent-light), var(--primary-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Имя Фамилия</h2>
+        <p class="certificate-sub" style="color: var(--text-muted);">успешно прошел(а) онлайн-курс обучения от Mentoria Hub:</p>
+        <h3 id="cert-course-title" style="margin: 12px 0 24px; font-size: 20px; font-weight: 700; color: var(--text);">Название Курса</h3>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 16px; font-size: 12px; color: var(--text-faint);">
+          <div>ДАТА: <span id="cert-date">16.06.2026</span></div>
+          <div>ID: <span id="cert-id">MNT-12345</span></div>
+          <div>MENTORIA HUB</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 12px; margin-top: 20px; justify-content: flex-end;">
+        <button class="btn btn-secondary" onclick="window.print()">🖨️ Печать / PDF</button>
+        <button class="btn btn-primary" id="cert-close-action-btn">Отлично</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">🎓 Mentoria Hub</div>
+        <p>Платформа, которая делает качественное образование доступным для каждого ученика Казахстана.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Платформа</div>
+        <ul class="footer-links">
+          <li><a href="opportunities.html">Возможности</a></li>
+          <li><a href="courses.html">Курсы</a></li>
+          <li><a href="dashboard.html">Личный кабинет</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Категории</div>
+        <ul class="footer-links">
+          <li><a href="opportunities.html?cat=hackathon">Хакатоны</a></li>
+          <li><a href="opportunities.html?cat=olympiad">Олимпиады</a></li>
+          <li><a href="opportunities.html?cat=scholarship">Стипендии</a></li>
+          <li><a href="opportunities.html?cat=summer">Летние программы</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Контакты</div>
+        <ul class="footer-links">
+          <li><a href="mailto:mentoriaorganization@gmail.com">📧 Email</a></li>
+          <li><a href="#">💬 Telegram</a></li>
+          <li><a href="#">📸 Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Mentoria Hub. Создано с ❤️ для учеников Казахстана.</span>
+      <span>Mentoria Organization</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/app.js"></script>
+<script>
+// Route Protection
+if (!requireAuth()) {
+  // If not logged in, requireAuth will redirect, but we stop executing
+  throw new Error("Auth required");
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Read Course ID from URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const courseId = parseInt(urlParams.get('id'));
+  
+  if (isNaN(courseId)) {
+    window.location.href = 'courses.html';
+    return;
+  }
+
+  const course = State.courses.find(c => c.id === courseId);
+  if (!course) {
+    showToast('Курс не найден', 'error');
+    setTimeout(() => window.location.href = 'courses.html', 1000);
+    return;
+  }
+
+  let currentLessonIndex = 0;
+  let selectedOptionIndex = null;
+
+  // DOM Elements
+  const courseTitleEl = document.getElementById('course-title');
+  const courseAuthorEl = document.getElementById('course-author');
+  const progressTextEl = document.getElementById('progress-text');
+  const progressPctEl = document.getElementById('progress-pct');
+  const progressFillEl = document.getElementById('progress-fill');
+  const lessonsContainer = document.getElementById('lessons-container');
+  const lessonBody = document.getElementById('lesson-body');
+  
+  // Quiz DOM Elements
+  const quizBox = document.getElementById('quiz-box');
+  const quizQuestionEl = document.getElementById('quiz-question');
+  const quizOptionsEl = document.getElementById('quiz-options');
+  const quizFeedback = document.getElementById('quiz-feedback');
+  const checkQuizBtn = document.getElementById('check-quiz-btn');
+  
+  // Navigation
+  const prevBtn = document.getElementById('prev-lesson-btn');
+  const nextBtn = document.getElementById('next-lesson-btn');
+  
+  // Certificate DOM
+  const showCertBtn = document.getElementById('show-cert-sidebar-btn');
+  const certModal = document.getElementById('certificate-modal-overlay');
+  const certCloseBtn = document.getElementById('cert-modal-close-btn');
+  const certCloseActionBtn = document.getElementById('cert-close-action-btn');
+  const certUserName = document.getElementById('cert-user-name');
+  const certCourseTitle = document.getElementById('cert-course-title');
+  const certDate = document.getElementById('cert-date');
+  const certId = document.getElementById('cert-id');
+
+  // Render course header
+  const translatedTitle = State.lang === 'en' ? (course.titleEn || course.title) : State.lang === 'kz' ? (course.titleKz || course.title) : course.title;
+  courseTitleEl.textContent = translatedTitle;
+  courseAuthorEl.textContent = `${State.t('instructor') || 'Преподаватель'}: ${course.instructor || 'Mentoria Team'}`;
+
+  function getProgressData() {
+    const prog = State.progress[courseId] || {};
+    const total = course.lessons ? course.lessons.length : 0;
+    const completed = Object.values(prog).filter(Boolean).length;
+    const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+    return { completed, total, pct };
+  }
+
+  function updateProgressUI() {
+    const { completed, total, pct } = getProgressData();
+    progressTextEl.textContent = `${completed} / ${total} ${State.t('completed') || 'пройдено'}`;
+    progressPctEl.textContent = `${pct}%`;
+    progressFillEl.style.width = `${pct}%`;
+
+    // Show certificate button if all lessons done
+    if (pct === 100) {
+      showCertBtn.classList.remove('hidden');
+    } else {
+      showCertBtn.classList.add('hidden');
+    }
+  }
+
+  function renderSidebarLessons() {
+    lessonsContainer.innerHTML = course.lessons.map((lesson, idx) => {
+      const prog = State.progress[courseId] || {};
+      const isDone = prog[lesson.id] === true;
+      const isActive = idx === currentLessonIndex;
+      
+      const title = State.lang === 'en' ? (lesson.titleEn || lesson.title) : lesson.title;
+
+      return `
+        <div class="lesson-item ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" data-index="${idx}">
+          <div class="lesson-num">${isDone ? '✓' : idx + 1}</div>
+          <div class="lesson-title-text">
+            <div>${title}</div>
+            <div class="lesson-duration">⏱️ ${lesson.duration}</div>
+          </div>
+        </div>`;
+    }).join('');
+
+    // Attach click events
+    lessonsContainer.querySelectorAll('.lesson-item').forEach(item => {
+      item.addEventListener('click', () => {
+        currentLessonIndex = parseInt(item.dataset.index);
+        loadLesson(currentLessonIndex);
+      });
+    });
+  }
+
+  function loadLesson(index) {
+    currentLessonIndex = index;
+    const lesson = course.lessons[index];
+    if (!lesson) return;
+
+    // Load content
+    lessonBody.innerHTML = lesson.content;
+
+    // Quiz Load
+    if (lesson.quiz) {
+      quizBox.classList.remove('hidden');
+      quizQuestionEl.textContent = lesson.quiz.question;
+      
+      // Reset selected option
+      selectedOptionIndex = null;
+      quizFeedback.classList.remove('show', 'correct', 'wrong');
+      quizFeedback.textContent = '';
+      checkQuizBtn.disabled = true;
+
+      // Render Options
+      quizOptionsEl.innerHTML = lesson.quiz.options.map((opt, oIdx) => {
+        return `<button class="quiz-option" data-index="${oIdx}">${opt}</button>`;
+      }).join('');
+
+      // Add click events to option buttons
+      quizOptionsEl.querySelectorAll('.quiz-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          quizOptionsEl.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('active', 'correct', 'wrong'));
+          btn.classList.add('active');
+          selectedOptionIndex = parseInt(btn.dataset.index);
+          checkQuizBtn.disabled = false;
+        });
+      });
+    } else {
+      quizBox.classList.add('hidden');
+    }
+
+    // Update Sidebar Selection visual
+    document.querySelectorAll('.lesson-item').forEach((item, idx) => {
+      item.classList.toggle('active', idx === currentLessonIndex);
+    });
+
+    // Update Nav Buttons
+    prevBtn.disabled = currentLessonIndex === 0;
+    
+    if (currentLessonIndex === course.lessons.length - 1) {
+      nextBtn.textContent = State.t('finish_lesson') || 'Завершить курс';
+    } else {
+      nextBtn.textContent = (State.t('next_lesson') || 'Следующий урок') + ' →';
+    }
+
+    // Scroll to top of lesson content
+    document.getElementById('lesson-content-area').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Check Quiz Answer
+  checkQuizBtn.addEventListener('click', () => {
+    const lesson = course.lessons[currentLessonIndex];
+    if (!lesson || !lesson.quiz || selectedOptionIndex === null) return;
+
+    const isCorrect = selectedOptionIndex === lesson.quiz.correct;
+    
+    // UI feedback
+    quizFeedback.classList.remove('correct', 'wrong');
+    quizFeedback.classList.add('show', isCorrect ? 'correct' : 'wrong');
+    quizFeedback.textContent = isCorrect 
+      ? (State.t('quiz_correct') || 'Верно! 🎉') 
+      : (State.t('quiz_wrong') || 'Попробуйте еще раз');
+
+    const options = quizOptionsEl.querySelectorAll('.quiz-option');
+    options.forEach((btn, idx) => {
+      btn.classList.remove('active');
+      if (idx === lesson.quiz.correct) {
+        btn.classList.add('correct');
+      } else if (idx === selectedOptionIndex && !isCorrect) {
+        btn.classList.add('wrong');
+      }
+      btn.disabled = true; // Disable after checking
+    });
+
+    checkQuizBtn.disabled = true;
+
+    if (isCorrect) {
+      // Mark done in State
+      State.setProgress(courseId, lesson.id, true);
+      
+      // Update UI
+      updateProgressUI();
+      renderSidebarLessons();
+
+      // Show Certificate Modal if final lesson just completed
+      const { pct } = getProgressData();
+      if (pct === 100) {
+        setTimeout(openCertificateModal, 1000);
+      }
+    } else {
+      // Allow re-trying: re-enable incorrect buttons after a brief delay
+      setTimeout(() => {
+        options.forEach((btn, idx) => {
+          if (idx !== lesson.quiz.correct) {
+            btn.disabled = false;
+            btn.classList.remove('wrong');
+          }
+        });
+      }, 1500);
+    }
+  });
+
+  // Nav actions
+  prevBtn.addEventListener('click', () => {
+    if (currentLessonIndex > 0) {
+      loadLesson(currentLessonIndex - 1);
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    const lesson = course.lessons[currentLessonIndex];
+    const prog = State.progress[courseId] || {};
+    
+    // Automatically complete lesson if it has no quiz
+    if (!lesson.quiz) {
+      State.setProgress(courseId, lesson.id, true);
+      updateProgressUI();
+      renderSidebarLessons();
+    }
+
+    if (currentLessonIndex < course.lessons.length - 1) {
+      loadLesson(currentLessonIndex + 1);
+    } else {
+      // Last lesson next button clicked
+      const { pct } = getProgressData();
+      if (pct === 100) {
+        openCertificateModal();
+      } else {
+        showToast('Пожалуйста, ответьте на вопросы во всех тестах для завершения курса', 'info');
+      }
+    }
+  });
+
+  // Certificate Modal Handlers
+  function openCertificateModal() {
+    const user = State.user;
+    if (!user) return;
+
+    certUserName.textContent = user.name || 'Амбициозный Ученик';
+    certCourseTitle.textContent = State.lang === 'en' ? (course.titleEn || course.title) : State.lang === 'kz' ? (course.titleKz || course.title) : course.title;
+    certDate.textContent = new Date().toLocaleDateString('ru-RU');
+    
+    // Unique ID based on user and course
+    const emailHash = user.email.split('@')[0].toUpperCase();
+    certId.textContent = `MNT-${courseId}-${emailHash}-${new Date().getFullYear()}`;
+
+    certModal.classList.add('show');
+  }
+
+  function closeCertificateModal() {
+    certModal.classList.remove('show');
+  }
+
+  showCertBtn.addEventListener('click', openCertificateModal);
+  certCloseBtn.addEventListener('click', closeCertificateModal);
+  certCloseActionBtn.addEventListener('click', closeCertificateModal);
+  certModal.addEventListener('click', (e) => {
+    if (e.target === certModal) closeCertificateModal();
+  });
+
+  // Initial Load
+  updateProgressUI();
+  renderSidebarLessons();
+  loadLesson(0);
+});
+</script>
+</body>
+</html>

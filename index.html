@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mentoria Hub — Образовательная платформа</title>
+  <meta name="description" content="Mentoria Hub — цифровая платформа для учеников. Находи хакатоны, олимпиады, стипендии и проходи курсы онлайн.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js"></script>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo">🎓 Mentoria Hub</a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html" data-i18n="nav_home">Главная</a></li>
+      <li><a href="opportunities.html" data-i18n="nav_opportunities">Возможности</a></li>
+      <li><a href="courses.html" data-i18n="nav_courses">Курсы</a></li>
+      <li><a href="dashboard.html" data-i18n="nav_dashboard">Личный кабинет</a></li>
+      <li id="nav-admin-link" class="hidden"><a href="admin.html" data-i18n="nav_admin">Админ</a></li>
+    </ul>
+    <div class="nav-controls">
+      <select class="lang-select" id="lang-select">
+        <option value="ru">RU</option>
+        <option value="en">EN</option>
+        <option value="kz">KZ</option>
+      </select>
+      <button class="icon-btn" id="theme-btn" title="Тема">🌙</button>
+      <a href="login.html" class="nav-btn" id="nav-login-btn" data-i18n="nav_login">Войти</a>
+      <div id="nav-user-menu" class="hidden flex items-center gap-1">
+        <a href="dashboard.html" class="icon-btn" id="nav-user-avatar" style="font-size:18px;">👤</a>
+        <button class="icon-btn" id="nav-logout-btn" title="Выйти">🚪</button>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-orb hero-orb-1"></div>
+      <div class="hero-orb hero-orb-2"></div>
+    </div>
+    <div class="container">
+      <div class="hero-badge">
+        <span>✨</span>
+        <span>Платформа для амбициозных учеников Казахстана</span>
+      </div>
+      <h1>
+        <span data-i18n="hero_title">Открой свои</span><br>
+        <span class="gradient-text">возможности</span>
+      </h1>
+      <p class="hero-sub" data-i18n="hero_subtitle">
+        Mentoria Hub — платформа для учеников, которые хотят расти: находи хакатоны, олимпиады, курсы и стипендии в одном месте.
+      </p>
+      <div class="hero-actions">
+        <a href="login.html" class="btn btn-primary" id="hero-cta">
+          🚀 <span data-i18n="hero_cta">Начать бесплатно</span>
+        </a>
+        <a href="courses.html" class="btn btn-secondary">
+          📚 <span data-i18n="hero_cta2">Смотреть курсы</span>
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num" id="stat-opps">12+</div>
+          <div class="hero-stat-label">Возможностей</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">3</div>
+          <div class="hero-stat-label">Курса</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">735+</div>
+          <div class="hero-stat-label">Учеников</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">4.8⭐</div>
+          <div class="hero-stat-label">Средний рейтинг</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" style="background: var(--bg-secondary); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="section-header text-center" style="flex-direction: column; align-items: center;">
+        <div class="hero-badge" style="margin-bottom: 12px;">Как это работает</div>
+        <h2 class="section-title">Три шага к <span>успеху</span></h2>
+      </div>
+      <div class="grid-3 mt-3">
+        <div class="card text-center animate-fade-up animate-delay-1">
+          <div style="font-size: 48px; margin-bottom: 16px;">🎯</div>
+          <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">1. Выбери интересы</h3>
+          <p style="color: var(--text-muted); font-size: 14px;">Укажи, что тебя интересует — STEM, бизнес, английский или наука. Платформа персонализирует контент для тебя.</p>
+        </div>
+        <div class="card text-center animate-fade-up animate-delay-2">
+          <div style="font-size: 48px; margin-bottom: 16px;">🔍</div>
+          <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">2. Найди возможности</h3>
+          <p style="color: var(--text-muted); font-size: 14px;">Просматривай хакатоны, олимпиады, летние программы и стипендии. Сохраняй понравившиеся в избранное.</p>
+        </div>
+        <div class="card text-center animate-fade-up animate-delay-3">
+          <div style="font-size: 48px; margin-bottom: 16px;">📈</div>
+          <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">3. Учись и расти</h3>
+          <p style="color: var(--text-muted); font-size: 14px;">Проходи курсы в своём темпе, получай сертификаты и отслеживай прогресс в личном кабинете.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED OPPORTUNITIES -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Горячие <span>возможности</span></h2>
+          <p class="section-sub">Актуальные хакатоны, олимпиады и программы</p>
+        </div>
+        <a href="opportunities.html" class="section-link">Смотреть все →</a>
+      </div>
+      <div class="grid-3" id="featured-opps"></div>
+    </div>
+  </section>
+
+  <!-- COURSES -->
+  <section class="section" style="background: var(--bg-secondary); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Курсы от <span>Mentoria</span></h2>
+          <p class="section-sub">Учись асинхронно в своём темпе</p>
+        </div>
+        <a href="courses.html" class="section-link">Все курсы →</a>
+      </div>
+      <div class="grid-3" id="featured-courses"></div>
+    </div>
+  </section>
+
+  <!-- ROADMAP PREVIEW -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header" style="flex-direction: column; align-items: center; text-align: center;">
+        <h2 class="section-title">Roadmap <span>ученика</span></h2>
+        <p class="section-sub">Что делать в каждом классе, чтобы поступить в топовый университет</p>
+      </div>
+      <div class="roadmap-grid mt-3">
+        <div class="roadmap-grade animate-fade-up animate-delay-1">
+          <div class="roadmap-grade-title" style="color: #a78bfa;">🌱 9 класс</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Начать изучение английского (IELTS preparation)</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Участие в первых олимпиадах (Дарын)</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Пройти базовые курсы Mentoria</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Найти ментора через Mentoria</div>
+        </div>
+        <div class="roadmap-grade animate-fade-up animate-delay-2">
+          <div class="roadmap-grade-title" style="color: #06b6d4;">🚀 10 класс</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Подготовка к SAT/IELTS</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Участие в хакатонах и конкурсах</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Летние программы (BOLT, NU Camp)</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Создать первый проект/стартап</div>
+        </div>
+        <div class="roadmap-grade animate-fade-up animate-delay-3">
+          <div class="roadmap-grade-title" style="color: #f59e0b;">⚡ 11 класс</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Сдать IELTS/SAT на высокий балл</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Подача на стипендии (Болашак, Chevening)</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Участие в ISEF, Менделеев</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Research experience</div>
+        </div>
+        <div class="roadmap-grade animate-fade-up" style="animation-delay: 0.4s">
+          <div class="roadmap-grade-title" style="color: #10b981;">🏆 12 класс</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Подача в университеты (Common App)</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Написание мотивационных эссе</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Финальные стипендии</div>
+          <div class="roadmap-item"><div class="roadmap-dot"></div>Собеседования с университетами</div>
+        </div>
+      </div>
+      <div class="text-center mt-3">
+        <a href="dashboard.html" class="btn btn-primary">🗺️ Мой персональный roadmap</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" style="text-align: center;">
+    <div class="container">
+      <div class="card" style="max-width: 600px; margin: 0 auto; background: linear-gradient(135deg, rgba(109,40,217,0.15), rgba(6,182,212,0.15)); border-color: rgba(109,40,217,0.3);">
+        <div style="font-size: 48px; margin-bottom: 16px;">🎯</div>
+        <h2 class="section-title" style="margin-bottom: 12px;">Готов начать?</h2>
+        <p style="color: var(--text-muted); margin-bottom: 24px;">Присоединяйся к 735+ ученикам, которые уже используют Mentoria Hub для своего развития.</p>
+        <a href="login.html" class="btn btn-primary" style="margin: 0 auto; display: inline-flex;">
+          🚀 Зарегистрироваться бесплатно
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">🎓 Mentoria Hub</div>
+        <p>Платформа, которая делает качественное образование доступным для каждого ученика Казахстана.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Платформа</div>
+        <ul class="footer-links">
+          <li><a href="opportunities.html">Возможности</a></li>
+          <li><a href="courses.html">Курсы</a></li>
+          <li><a href="dashboard.html">Личный кабинет</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Категории</div>
+        <ul class="footer-links">
+          <li><a href="opportunities.html?cat=hackathon">Хакатоны</a></li>
+          <li><a href="opportunities.html?cat=olympiad">Олимпиады</a></li>
+          <li><a href="opportunities.html?cat=scholarship">Стипендии</a></li>
+          <li><a href="opportunities.html?cat=summer">Летние программы</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Контакты</div>
+        <ul class="footer-links">
+          <li><a href="mailto:mentoriaorganization@gmail.com">📧 Email</a></li>
+          <li><a href="#">💬 Telegram</a></li>
+          <li><a href="#">📸 Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Mentoria Hub. Создано с ❤️ для учеников Казахстана.</span>
+      <span>Mentoria Organization</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/app.js"></script>
+<script>
+// Home page logic
+function renderFeaturedOpps() {
+  const opps = State.opportunities.slice(0, 3);
+  const container = document.getElementById('featured-opps');
+  if (!container) return;
+  container.innerHTML = opps.map(opp => createOppCard(opp)).join('');
+  // Attach save handlers
+  container.querySelectorAll('.save-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!State.user) { window.location.href = 'login.html'; return; }
+      const id = parseInt(btn.dataset.id);
+      const saved = State.saveopp(id);
+      btn.classList.toggle('saved', saved);
+      btn.textContent = saved ? '⭐' : '☆';
+      showToast(saved ? 'Сохранено в избранное!' : 'Удалено из избранного', saved ? 'success' : 'info');
+    });
+  });
+}
+
+function renderFeaturedCourses() {
+  const courses = State.courses.slice(0, 3);
+  const container = document.getElementById('featured-courses');
+  if (!container) return;
+  container.innerHTML = courses.map(c => createCourseCard(c)).join('');
+
+// Update hero CTA based on auth
+function updateHeroCTA() {
+  const cta = document.getElementById('hero-cta');
+  if (!cta) return;
+  if (State.user) {
+    cta.href = 'dashboard.html';
+    cta.innerHTML = '📊 Мой кабинет';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderFeaturedOpps();
+  renderFeaturedCourses();
+  updateHeroCTA();
+});
+</script>
+</body>
+</html>

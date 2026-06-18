@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ-панель — Mentoria Hub</title>
+  <meta name="description" content="Панель администратора для управления образовательными возможностями, курсами и пользователями Mentoria Hub.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js"></script>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo">🎓 Mentoria Hub</a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html" data-i18n="nav_home">Главная</a></li>
+      <li><a href="opportunities.html" data-i18n="nav_opportunities">Возможности</a></li>
+      <li><a href="courses.html" data-i18n="nav_courses">Курсы</a></li>
+      <li><a href="dashboard.html" data-i18n="nav_dashboard">Личный кабинет</a></li>
+      <li id="nav-admin-link" class="hidden"><a href="admin.html" data-i18n="nav_admin">Админ</a></li>
+    </ul>
+    <div class="nav-controls">
+      <select class="lang-select" id="lang-select">
+        <option value="ru">RU</option>
+        <option value="en">EN</option>
+        <option value="kz">KZ</option>
+      </select>
+      <button class="icon-btn" id="theme-btn" title="Тема">🌙</button>
+      <a href="login.html" class="nav-btn" id="nav-login-btn" data-i18n="nav_login">Войти</a>
+      <div id="nav-user-menu" class="hidden flex items-center gap-1">
+        <a href="dashboard.html" class="icon-btn" id="nav-user-avatar" style="font-size:18px;">👤</a>
+        <button class="icon-btn" id="nav-logout-btn" title="Выйти">🚪</button>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; flex-wrap: wrap; gap: 16px;">
+        <div>
+          <h1 style="font-size: 32px; font-weight: 800; font-family: 'Outfit';">Панель администратора</h1>
+          <p style="color: var(--text-muted);">Управление базой данных возможностей, курсов и аккаунтами пользователей.</p>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="opportunities">Возможности</button>
+        <button class="admin-tab" data-tab="courses">Курсы</button>
+        <button class="admin-tab" data-tab="users">Пользователи</button>
+      </div>
+
+      <!-- TAB CONTENTS -->
+
+      <!-- TAB 1: OPPORTUNITIES CRUD -->
+      <div id="admin-tab-opportunities" class="admin-tab-content">
+        <div class="card" style="padding: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 16px;">
+            <h3 style="font-size: 18px; font-weight: 700;">Список возможностей</h3>
+            <button class="btn btn-primary btn-sm" id="add-opp-trigger-btn">➕ Добавить возможность</button>
+          </div>
+          
+          <div style="overflow-x: auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Emoji</th>
+                  <th>Название</th>
+                  <th>Категория</th>
+                  <th>Формат</th>
+                  <th>Локация</th>
+                  <th>Дедлайн</th>
+                  <th>Награда</th>
+                  <th style="text-align: right;">Действия</th>
+                </tr>
+              </thead>
+              <tbody id="admin-opps-table-body">
+                <!-- Rows injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: COURSES VIEW -->
+      <div id="admin-tab-courses" class="admin-tab-content hidden">
+        <div class="card" style="padding: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="font-size: 18px; font-weight: 700;">Список курсов</h3>
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Добавление курсов временно отключено в MVP', 'info')">➕ Добавить курс</button>
+          </div>
+          
+          <div style="overflow-x: auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Emoji</th>
+                  <th>Название</th>
+                  <th>Категория</th>
+                  <th>Уроки</th>
+                  <th>Преподаватель</th>
+                  <th>Рейтинг</th>
+                  <th>Ученики</th>
+                </tr>
+              </thead>
+              <tbody id="admin-courses-table-body">
+                <!-- Rows injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: USERS LIST -->
+      <div id="admin-tab-users" class="admin-tab-content hidden">
+        <div class="card" style="padding: 24px;">
+          <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">Список пользователей</h3>
+          
+          <div style="overflow-x: auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Имя</th>
+                  <th>Email</th>
+                  <th>Интересы</th>
+                  <th>Роль</th>
+                  <th style="text-align: right;">XP Очки</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-table-body">
+                <!-- Rows injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ADD OPPORTUNITY MODAL -->
+  <div class="modal-overlay" id="add-opp-modal-overlay">
+    <div class="modal" style="max-width: 650px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Добавить новую возможность</h2>
+        <span class="modal-close" id="modal-close-btn">&times;</span>
+      </div>
+      
+      <form id="add-opportunity-form" class="admin-form">
+        <!-- Title -->
+        <div class="form-group full-width">
+          <label class="form-label" for="opp-title">Название возможности *</label>
+          <input type="text" id="opp-title" class="form-input" placeholder="Например: NIS Hackathon 2025" required>
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+          <label class="form-label" for="opp-category">Категория *</label>
+          <select id="opp-category" class="form-input" required>
+            <option value="hackathon">Хакатон</option>
+            <option value="olympiad">Олимпиада</option>
+            <option value="summer">Летняя программа</option>
+            <option value="scholarship">Стипендия</option>
+            <option value="competition">Конкурс</option>
+          </select>
+        </div>
+
+        <!-- Format -->
+        <div class="form-group">
+          <label class="form-label" for="opp-format">Формат *</label>
+          <select id="opp-format" class="form-input" required>
+            <option value="offline">Офлайн</option>
+            <option value="online">Онлайн</option>
+          </select>
+        </div>
+
+        <!-- Location -->
+        <div class="form-group">
+          <label class="form-label" for="opp-location">Локация / Платформа *</label>
+          <input type="text" id="opp-location" class="form-input" placeholder="Например: Алматы или Онлайн" required>
+        </div>
+
+        <!-- Prize -->
+        <div class="form-group">
+          <label class="form-label" for="opp-prize">Награда / Призовой фонд *</label>
+          <input type="text" id="opp-prize" class="form-input" placeholder="Например: 500 000 тг" required>
+        </div>
+
+        <!-- Deadline -->
+        <div class="form-group">
+          <label class="form-label" for="opp-deadline">Дедлайн подачи заявок *</label>
+          <input type="date" id="opp-deadline" class="form-input" required>
+        </div>
+
+        <!-- Grade level -->
+        <div class="form-group">
+          <label class="form-label" for="opp-grade">Классы участников *</label>
+          <input type="text" id="opp-grade" class="form-input" placeholder="Например: 9-12 или 8-11" required>
+        </div>
+
+        <!-- Emoji icon -->
+        <div class="form-group">
+          <label class="form-label" for="opp-emoji">Иконка (Emoji) *</label>
+          <input type="text" id="opp-emoji" class="form-input" placeholder="Например: 🏆" value="🏆" required>
+        </div>
+
+        <!-- Tags -->
+        <div class="form-group">
+          <label class="form-label" for="opp-tags">Теги (через запятую) *</label>
+          <input type="text" id="opp-tags" class="form-input" placeholder="STEM, Программирование, Бизнес" required>
+        </div>
+
+        <!-- Link -->
+        <div class="form-group full-width">
+          <label class="form-label" for="opp-link">Ссылка на веб-сайт / подачу</label>
+          <input type="text" id="opp-link" class="form-input" placeholder="https://example.com" value="#">
+        </div>
+
+        <!-- Description -->
+        <div class="form-group full-width">
+          <label class="form-label" for="opp-description">Описание возможности *</label>
+          <textarea id="opp-description" class="form-input" rows="4" placeholder="Введите подробное описание..." required style="resize: vertical;"></textarea>
+        </div>
+
+        <!-- Form actions -->
+        <div class="full-width" style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 20px;">
+          <button type="button" class="btn btn-secondary" id="modal-cancel-btn">Отмена</button>
+          <button type="submit" class="btn btn-primary">💾 Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">🎓 Mentoria Hub</div>
+        <p>Платформа, которая делает качественное образование доступным для каждого ученика Казахстана.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Платформа</div>
+        <ul class="footer-links">
+          <li><a href="opportunities.html">Возможности</a></li>
+          <li><a href="courses.html">Курсы</a></li>
+          <li><a href="dashboard.html">Личный кабинет</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Категории</div>
+        <ul class="footer-links">
+          <li><a href="opportunities.html?cat=hackathon">Хакатоны</a></li>
+          <li><a href="opportunities.html?cat=olympiad">Олимпиады</a></li>
+          <li><a href="opportunities.html?cat=scholarship">Стипендии</a></li>
+          <li><a href="opportunities.html?cat=summer">Летние программы</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Контакты</div>
+        <ul class="footer-links">
+          <li><a href="mailto:mentoriaorganization@gmail.com">📧 Email</a></li>
+          <li><a href="#">💬 Telegram</a></li>
+          <li><a href="#">📸 Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Mentoria Hub. Создано с ❤️ для учеников Казахстана.</span>
+      <span>Mentoria Organization</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/app.js"></script>
+<script>
+// Require Admin Authentication
+if (!requireAdmin()) {
+  throw new Error("Admin access required");
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  
+  // Seed default users in localStorage if empty to make users view look populated
+  const defaultUsers = [
+    { name: "Аселя Нурова", email: "student@mentoria.kz", interests: ["STEM", "Английский язык", "Поступление в университет"], isAdmin: false, xp: 400 },
+    { name: "Ерасыл Аманжол", email: "erasyl@mentoria.kz", interests: ["STEM", "Программирование"], isAdmin: false, xp: 1200 },
+    { name: "Алина Ибраева", email: "alina@mentoria.kz", interests: ["Английский язык", "Лидерство"], isAdmin: false, xp: 900 },
+    { name: "Данияр Каримов", email: "danik@mentoria.kz", interests: ["Бизнес", "Предпринимательство"], isAdmin: false, xp: 500 },
+    { name: "Администратор", email: "admin@mentoria.kz", interests: ["Программирование", "Бизнес"], isAdmin: true, xp: 0 }
+  ];
+
+  if (State.users.length === 0) {
+    State.users = defaultUsers;
+  }
+
+  // DOM Elements
+  const tabButtons = document.querySelectorAll('.admin-tab');
+  const tabContents = document.querySelectorAll('.admin-tab-content');
+  const oppsTableBody = document.getElementById('admin-opps-table-body');
+  const coursesTableBody = document.getElementById('admin-courses-table-body');
+  const usersTableBody = document.getElementById('admin-users-table-body');
+  
+  // Modal Elements
+  const modalOverlay = document.getElementById('add-opp-modal-overlay');
+  const addOppTriggerBtn = document.getElementById('add-opp-trigger-btn');
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+  const modalCancelBtn = document.getElementById('modal-cancel-btn');
+  const addOppForm = document.getElementById('add-opportunity-form');
+
+  // Tab Switcher logic
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const targetTab = btn.dataset.tab;
+      tabContents.forEach(content => content.classList.add('hidden'));
+      document.getElementById(`admin-tab-${targetTab}`).classList.remove('hidden');
+
+      if (targetTab === 'opportunities') renderOpportunitiesTable();
+      if (targetTab === 'courses') renderCoursesTable();
+      if (targetTab === 'users') renderUsersTable();
+    });
+  });
+
+  // Table Renderers
+
+  // 1. Opportunities Table
+  function renderOpportunitiesTable() {
+    const opps = State.opportunities;
+    if (opps.length === 0) {
+      oppsTableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">База возможностей пуста.</td></tr>`;
+      return;
+    }
+
+    oppsTableBody.innerHTML = opps.map(opp => {
+      return `
+        <tr>
+          <td style="font-size: 20px;">${opp.image || '🏆'}</td>
+          <td style="font-weight: 600;">${opp.title}</td>
+          <td><span class="opp-category cat-${opp.category}">${opp.category}</span></td>
+          <td>${opp.format}</td>
+          <td>${opp.location}</td>
+          <td>${formatDate(opp.deadline)}</td>
+          <td style="color: var(--success); font-weight: 600;">${opp.prize}</td>
+          <td style="text-align: right;">
+            <button class="btn btn-danger btn-sm delete-opp-btn" data-id="${opp.id}">Удалить</button>
+          </td>
+        </tr>`;
+    }).join('');
+
+    // Attach delete handlers
+    oppsTableBody.querySelectorAll('.delete-opp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = parseInt(btn.dataset.id);
+        if (confirm('Вы уверены, что хотите удалить эту возможность?')) {
+          deleteOpportunity(id);
+        }
+      });
+    });
+  }
+
+  // 2. Courses Table
+  function renderCoursesTable() {
+    const courses = State.courses;
+    coursesTableBody.innerHTML = courses.map(course => {
+      const lessonsCount = course.lessons ? course.lessons.length : 0;
+      return `
+        <tr>
+          <td style="font-size: 20px;">${course.image || '📖'}</td>
+          <td style="font-weight: 600;">${course.title}</td>
+          <td><span class="badge badge-primary">${course.category}</span></td>
+          <td>${lessonsCount}</td>
+          <td>${course.instructor}</td>
+          <td>⭐ ${course.rating}</td>
+          <td>${course.students}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  // 3. Users Table
+  function renderUsersTable() {
+    const users = State.users;
+    usersTableBody.innerHTML = users.map(u => {
+      const interestsText = (u.interests || []).join(', ') || 'нет';
+      return `
+        <tr>
+          <td style="font-weight: 600;">${u.name}</td>
+          <td>${u.email}</td>
+          <td style="font-size: 13px; color: var(--text-muted);">${interestsText}</td>
+          <td>
+            <span class="badge ${u.isAdmin ? 'badge-warning' : 'badge-success'}">
+              ${u.isAdmin ? 'Администратор' : 'Ученик'}
+            </span>
+          </td>
+          <td style="text-align: right; font-weight: 800; color: var(--accent-light);">${u.xp || 0} XP</td>
+        </tr>`;
+    }).join('');
+  }
+
+  // CRUD Operations
+
+  function deleteOpportunity(id) {
+    let opps = State.opportunities;
+    opps = opps.filter(o => o.id !== id);
+    State.opportunities = opps;
+    
+    // Also remove from any user's saved lists in localStorage if needed (lazy sync)
+    showToast('Возможность успешно удалена', 'success');
+    renderOpportunitiesTable();
+  }
+
+  // Modal controls
+  function openModal() {
+    modalOverlay.classList.add('show');
+    // Set default deadline to today + 30 days
+    const defaultDate = new Date();
+    defaultDate.setDate(defaultDate.getDate() + 30);
+    document.getElementById('opp-deadline').value = defaultDate.toISOString().split('T')[0];
+  }
+
+  function closeModal() {
+    modalOverlay.classList.remove('show');
+    addOppForm.reset();
+    document.getElementById('opp-emoji').value = '🏆';
+    document.getElementById('opp-link').value = '#';
+  }
+
+  addOppTriggerBtn.addEventListener('click', openModal);
+  modalCloseBtn.addEventListener('click', closeModal);
+  modalCancelBtn.addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) closeModal();
+  });
+
+  // Form Submission
+  addOppForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const title = document.getElementById('opp-title').value.trim();
+    const category = document.getElementById('opp-category').value;
+    const format = document.getElementById('opp-format').value;
+    const location = document.getElementById('opp-location').value.trim();
+    const prize = document.getElementById('opp-prize').value.trim();
+    const deadline = document.getElementById('opp-deadline').value;
+    const grade = document.getElementById('opp-grade').value.trim();
+    const emoji = document.getElementById('opp-emoji').value.trim() || '🏆';
+    const link = document.getElementById('opp-link').value.trim();
+    const description = document.getElementById('opp-description').value.trim();
+    
+    // Process tags
+    const tagsString = document.getElementById('opp-tags').value;
+    const tags = tagsString.split(',').map(t => t.trim()).filter(t => t.length > 0);
+
+    const opps = State.opportunities;
+    // Auto increment ID
+    const nextId = opps.length > 0 ? Math.max(...opps.map(o => o.id)) + 1 : 1;
+
+    const newOpp = {
+      id: nextId,
+      title,
+      titleEn: title, // Simulating dual-lang inputs in MVP
+      titleKz: title,
+      category,
+      format,
+      deadline,
+      description,
+      descriptionEn: description,
+      tags,
+      location,
+      prize,
+      image: emoji,
+      grade,
+      link
+    };
+
+    opps.push(newOpp);
+    State.opportunities = opps;
+
+    showToast('Возможность успешно добавлена!', 'success');
+    closeModal();
+    renderOpportunitiesTable();
+  });
+
+  // Initial load
+  renderOpportunitiesTable();
+});
+</script>
+</body>
+</html>
